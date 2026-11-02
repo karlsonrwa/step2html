@@ -2642,5 +2642,15 @@
    "tests/test_editing.py"
   ],
   "why": "Tk's read of the clipboard is tried once: it fails at once while another program holds the clipboard open - rdpclip.exe, for a moment after every change - and a copy's check calls the clipboard busy; the self-test of a copy the clipboard changed under passed so, on that moment instead of on the change, in 25 stress runs of 184 (23.10.2026)"
+ },
+ {
+  "id": "desktop-name-shared",
+  "file": "tests/harness.py",
+  "old": "f\"step2html-tests-{os.getpid()}\"",
+  "new": "\"step2html-tests\"",
+  "suites": [
+   "tests/test_harness.py"
+  ],
+  "why": "every GUI suite asks for one desktop name again, and tools/mutate.py runs them at once: in session 0 a second process is refused the desktop the first one holds (error 5) and shows its windows where it was started; in an interactive session they all share one desktop (02.11.2026, after Simple 3D's round 132)"
  }
 ]

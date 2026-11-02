@@ -71,7 +71,8 @@ _OWN_DESKTOP = None
 
 def keep_windows_off_screen() -> str:
     """Put every window THIS thread creates from now on on a desktop of its
-    own - "step2html-tests", in the same Windows session - that nobody looks at.
+    own - "step2html-tests-<pid>", in the same Windows session - that nobody
+    looks at.
 
     Two suites need windows that are really mapped: test_editing, because a
     withdrawn window drops a generated key, and test_gui, whose second,
@@ -103,9 +104,17 @@ def keep_windows_off_screen() -> str:
     u32.SetThreadDesktop.restype = wintypes.BOOL
     u32.SetThreadDesktop.argtypes = [wintypes.HANDLE]
     GENERIC_ALL = 0x10000000
-    # Created by the first suite, opened by every later one: CreateDesktopW
-    # hands back the existing desktop of that name.
-    desktop = u32.CreateDesktopW("step2html-tests", None, None, 0, GENERIC_ALL, None)
+    # A name of the process's own (02.11.2026, after Simple 3D's round 132).
+    # Until then every suite asked for "step2html-tests", and a second process
+    # asking while the first held it was refused in session 0 - a job over ssh
+    # on the 4090 - with error 5: the desktop a process makes there grants its
+    # user every right but JOURNALRECORD, JOURNALPLAYBACK and SWITCHDESKTOP,
+    # and GENERIC_ALL asks for those too. Of eight processes at once one got
+    # it, so tools/mutate.py's copies showed their windows where they stood.
+    # In an interactive session all eight got the one desktop (this PC's
+    # session 1; work/desk/desk_probe.py). Gone with the process either way.
+    import os
+    desktop = u32.CreateDesktopW(f"step2html-tests-{os.getpid()}", None, None, 0, GENERIC_ALL, None)
     if not desktop:
         return f"CreateDesktopW failed with error {ctypes.GetLastError()}"
     if not u32.SetThreadDesktop(desktop):

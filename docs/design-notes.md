@@ -211,7 +211,18 @@ maps, live on a desktop of their own (`tests/harness.keep_windows_off_screen`,
 at the user's request): still mapped, so the keys and the focus behave as
 before - the same 30 and 60 checks with the same verdicts, and every mutation
 row caught by the same check - but nothing comes up on the user's desktop,
-and the foreground the suite forces is nobody's.
+and the foreground the suite forces is nobody's. Since 2 Nov 2026 the desktop
+is the process's own, `step2html-tests-<pid>`. With one name for every suite,
+a second process asking while the first held it was refused in session 0 - a
+job over ssh on the 4090 - with error 5: the desktop a process makes there
+grants its user every right but JOURNALRECORD, JOURNALPLAYBACK and
+SWITCHDESKTOP, and `GENERIC_ALL` asks for those too. Of four `test_gui` started
+at once there, three said "the windows are shown on this desktop"; with a name
+each, none. In an interactive session the second process got the same desktop
+instead (8 of 8 on this PC). `tests/test_harness.py` starts four GUI-suite
+stubs at once and wants both halves - a desktop for each, and no two the same -
+because a check of the first half alone passes in the owner's own session with
+the shared name back.
 
 **A test puts text on the clipboard as real data, never as Tk's promise.**
 Tk's `clipboard_append` makes a Tk window the clipboard's owner and only

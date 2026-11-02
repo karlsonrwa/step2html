@@ -18,6 +18,8 @@ JOBS = [
     # Applies nothing: only that every row of tests/mutations.json still
     # matches its file, so the expensive job can still ask its questions.
     ("the mutation table",       TESTS / "test_mutations.py"),
+    # No OCCT: four GUI-suite stubs at once, each on a desktop of its own.
+    ("the test harness",         TESTS / "test_harness.py"),
     ("window geometry",          TESTS / "test_geometry.py"),
     ("the command line",         TESTS / "test_cli.py"),
     ("the viewer, in node",      TESTS / "test_viewer.py"),
